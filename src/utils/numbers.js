@@ -1,4 +1,4 @@
-import { round } from "lodash-es";
+import { round } from "es-toolkit/compat";
 import { isZeroDecimal } from "./currency";
 import { getDefaultLocale } from "./userLocale";
 

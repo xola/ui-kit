@@ -1,4 +1,4 @@
-import { isNumber } from "lodash-es";
+import { isNumber } from "es-toolkit/compat";
 import PropTypes from "prop-types";
 import React, { createContext, useContext, useMemo } from "react";
 import cn from "../helpers/classnames";

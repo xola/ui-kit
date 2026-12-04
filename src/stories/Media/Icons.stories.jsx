@@ -1,4 +1,4 @@
-import { map, omitBy } from "lodash-es";
+import { map, omitBy } from "es-toolkit/compat";
 import React, { useState } from "react";
 import { Toaster } from "react-hot-toast";
 import { expect } from "storybook/test";

@@ -1,4 +1,4 @@
-import { map, omitBy } from "lodash-es";
+import { map, omitBy } from "es-toolkit/compat";
 import React from "react";
 import { expect } from "storybook/test";
 import * as all from "../../icons/";
