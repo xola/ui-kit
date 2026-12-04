@@ -1,4 +1,4 @@
-import { capitalize } from "lodash-es";
+import { capitalize } from "es-toolkit/compat";
 import PropTypes from "prop-types";
 import React from "react";
 import { now, toDate } from "../../utils/date";

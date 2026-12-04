@@ -10,3 +10,14 @@ describe("numbers (SSR)", () => {
         vi.unstubAllGlobals();
     });
 });
+
+describe("roundNumber", () => {
+    test("rounds currency values with the correct precision", async () => {
+        const { roundNumber } = await import("./numbers");
+
+        expect(roundNumber("USD", 1.005)).toBe(1.01);
+        expect(roundNumber("USD", 1.235)).toBe(1.24);
+        expect(roundNumber("USD", "1.234")).toBe(1.23);
+        expect(roundNumber("JPY", 1.6)).toBe(2);
+    });
+});

@@ -1,4 +1,4 @@
-import { noop } from "lodash-es";
+import { noop } from "es-toolkit/compat";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, test, vi } from "vitest";

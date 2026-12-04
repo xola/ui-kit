@@ -6,7 +6,7 @@ import "dayjs/locale/es-mx.js";
 import "dayjs/locale/fr.js";
 import dayjs from "dayjs";
 import type { Dayjs } from "dayjs";
-import { isArray, isDate, isPlainObject, mapValues } from "lodash-es";
+import { isArray, isDate, isPlainObject, mapValues } from "es-toolkit/compat";
 import { dateMatchModifiers, type DayPickerProps, type Matcher } from "react-day-picker";
 import { de, enGB, enUS, es, fr } from "react-day-picker/locale";
 import cn from "../../helpers/classnames";

@@ -87,10 +87,12 @@ Tippy, noUiSlider, Headless UI and the type shim, in code, CSS, configs and `pac
 rg -ni 'tippy' -g '!node_modules' -g '!dist' -g '!build' -g '!package-lock.json' .
 rg -ni 'noUi|nouislider' -g '!node_modules' -g '!dist' -g '!build' -g '!package-lock.json' .
 rg -n '@headlessui/react' -g '!node_modules' -g '!package-lock.json' .
+rg -n 'lodash-es' -g '!node_modules' -g '!dist' -g '!build' -g '!package-lock.json' -g '!yarn.lock' -g '!pnpm-lock.yaml' .
 rg -nP 'declare module ["'"'"']@xola/ui-kit["'"'"']' -g '*.d.ts' -g '!node_modules' .
 ```
 
 The `tippy` and `noUi` commands catch `import "tippy.js/dist/tippy.css"`, `TippyProps` and `Instance` type imports, bundler `inline` or `noExternal` lists, `@tippyjs/react` and `tippy.js` entries in `package.json`, `.tippy-*` and `.noUi-*` selectors, and test mocks and comments (3.9). The Headless UI command finds direct imports (3.8). The last finds the shim (3.6).
+The `lodash-es` command finds app imports and dependency declarations for 3.10. A match in a comment or historical document needs no migration.
 
 **Done when** every command has run with the alias tags added, and every hit is written down either under the section 3 rule that owns it or as a false hit with its reason.
 
@@ -257,6 +259,14 @@ The `headless-ui-2.tsx` fixture pair records the former shared-copy 1.x to 2.x m
 - `import "tippy.js/dist/tippy.css"`, `@tippyjs/react` or `tippy.js` in `package.json`, and Tippy names in a bundler `inline` or `noExternal` list: when nothing in the app renders Tippy itself, delete them and run `npm uninstall @tippyjs/react tippy.js` (or the package manager's equivalent) so the lockfile updates. When the app renders `@tippyjs/react` directly, keep it, declare it in `package.json` and import `tippy.js/dist/tippy.css` yourself: ui-kit's `build/style.css` no longer contains Tippy CSS.
 - CSS that targets `.tippy-*` classes or `data-tippy-*` attributes: rewrite it against the `ui-tooltip`, `ui-popover` and `ui-sidebar-menu` classes and the `data-state` and `data-side` attributes, or drop it.
 - A `jest.mock` or `vi.mock` of `@tippyjs/react`, a comment that Tippy never opens in jsdom or that mentions noUiSlider, and helpers named after Tippy (`handleShouldCloseTippy`): re-run each such test without the mock (the app runs ui-kit 3.8 on React 18.3 or newer) and keep the mock only if the test still fails, rewording its comment. Rename leftover helpers.
+
+### 3.10 lodash-es
+
+Migrate the app's `lodash-es` usage to `es-toolkit/compat`. Declare `es-toolkit` in each workspace that imports it; do not rely on ui-kit's transitive dependency.
+
+- For supported named imports, replace `from "lodash-es"` with `from "es-toolkit/compat"` and keep the call arguments. Check each used method against the [compat reference](https://es-toolkit.dev/compat/intro.html); review default imports, deep imports, chaining and unsupported methods individually rather than rewriting them mechanically.
+- Run the app's tests for the migrated call sites, including rounding, deep merges and other edge cases the app relies on. Compat does not guarantee every Lodash behavior, including cross-realm values and implicit conversions.
+- Once no app code or configuration needs `lodash-es`, remove its direct dependency and any unused `@types/lodash-es` dependency with the app's package manager, updating the lockfile. Keep unrelated transitive Lodash packages.
 
 **Done when** every candidate from step 2 is either edited by its rule or listed for hand review, and the linter reports no unused variable in the changed files.
 

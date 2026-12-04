@@ -1,5 +1,5 @@
 import dayjs from "dayjs";
-import { omit } from "lodash-es";
+import { omit } from "es-toolkit/compat";
 import PropTypes from "prop-types";
 import React, { useContext, useEffect, useMemo } from "react";
 import { warnRemovedProps } from "../../helpers/warnRemovedProps";

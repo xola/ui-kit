@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
-import { startCase } from "lodash-es";
+import { startCase } from "es-toolkit/compat";
 import { useDebouncedCallback } from "use-debounce";
 import axios from "axios";
 import { useClickAway, useMemoizedFn } from "ahooks";

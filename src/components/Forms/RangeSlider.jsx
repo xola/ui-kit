@@ -1,5 +1,5 @@
 import * as Slider from "@radix-ui/react-slider";
-import { clamp, isEqual } from "lodash-es";
+import { clamp, isEqual } from "es-toolkit/compat";
 import PropTypes from "prop-types";
 import React, { useState } from "react";
 import cn from "../../helpers/classnames";

@@ -1,4 +1,4 @@
-import { isEmpty, isString } from "lodash-es";
+import { isEmpty, isString } from "es-toolkit/compat";
 import PropTypes from "prop-types";
 import React, { forwardRef } from "react";
 import cn from "../../helpers/classnames";

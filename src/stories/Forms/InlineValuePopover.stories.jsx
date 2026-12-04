@@ -1,4 +1,4 @@
-import { random } from "lodash-es";
+import { random } from "es-toolkit/compat";
 import React, { useState } from "react";
 import { expect, waitFor } from "storybook/test";
 import { Button, FormGroup, InlineValuePopover, Input, Modal, Select } from "../..";
