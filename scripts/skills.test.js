@@ -2,11 +2,11 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { DATE_PICKER_REMOVED_PROPS } from "../src/components/DatePicker/DatePicker";
-import { POPOVER_REMOVED_PROPS } from "../src/components/Popover/Popover";
-import { SIDEBAR_MENU_REMOVED_PROPS } from "../src/components/Sidebar/Sidebar.Menu";
-import { TOOLTIP_REMOVED_PROPS } from "../src/components/Tooltip";
-import { getDeclaredTypeNames, getExportedNames } from "./exportTestUtils";
+import { DATE_PICKER_REMOVED_PROPS } from "../src/components/DatePicker/DatePicker.jsx";
+import { POPOVER_REMOVED_PROPS } from "../src/components/Popover/Popover.jsx";
+import { SIDEBAR_MENU_REMOVED_PROPS } from "../src/components/Sidebar/Sidebar.Menu.jsx";
+import { TOOLTIP_REMOVED_PROPS } from "../src/components/Tooltip.jsx";
+import { getDeclaredTypeNames, getExportedNames } from "./exportTestUtils.js";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const skillsDir = path.join(repoRoot, "skills");

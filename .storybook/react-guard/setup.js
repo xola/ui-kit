@@ -1,7 +1,7 @@
 import { version } from "react";
 import { spyOn } from "storybook/test";
 import { afterEach, beforeAll, beforeEach } from "vitest";
-import { resetRemovedPropWarnings } from "../../src/helpers/warnRemovedProps";
+import { resetRemovedPropWarnings } from "../../src/helpers/warnRemovedProps.js";
 import { allowlist } from "./allowlist.js";
 import { findDeprecations, formatConsoleArgs } from "./reactDeprecations.js";
 
