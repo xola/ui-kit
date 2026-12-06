@@ -2,13 +2,13 @@ import dayjs from "dayjs";
 import { omit } from "es-toolkit/compat";
 import PropTypes from "prop-types";
 import React, { useContext, useEffect, useMemo } from "react";
+import cn from "../../helpers/classnames";
 import { warnRemovedProps } from "../../helpers/warnRemovedProps";
 import { isSame, isValidTimeZoneName, now, toDate } from "../../utils/date";
 import { Context } from "../Provider";
 import "./DatePicker.css";
 import {
     createDayMatcher,
-    getDayPickerClassName,
     getModifiersClassNames,
     getNextRange,
     getSelectedValue,
@@ -118,12 +118,13 @@ export const DatePicker = ({
 
     const selectedValue = getSelectedValue(selected, value, isRangeVariant, timezoneName);
     // Comparing `from` and `to` dates hides a weird CSS style when you select the same date twice in a date range.
-    const className = getDayPickerClassName({
-        withMaxWidth: isRangeVariant,
-        isDateRangeStyle: isRangeVariant && hasDistinctRange(value),
-        hasCustomContent: Boolean(getDayContent || modifiers.waitlist),
-        isDateSelectedRangeStyle: !isRangeVariant && hasDistinctRange(selected),
-    });
+    const isRangeStyle = hasDistinctRange(isRangeVariant ? value : selected);
+    const className = cn(
+        "ui-date-picker rounded-lg pt-3",
+        (isRangeVariant || isRangeStyle) && "max-w-[400px]",
+        isRangeStyle && "date-range-picker",
+        Boolean(getDayContent || modifiers.waitlist) && "has-custom-content",
+    );
     const dayPickerProps = {
         className,
         modifiers,

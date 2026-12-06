@@ -6,10 +6,6 @@ import cn from "../../helpers/classnames";
 const NEXT_STAGE = { enterFrom: "enterTo", leaveFrom: "leaveTo" };
 
 const getLongestTransition = (element) => {
-    if (!element) {
-        return 0;
-    }
-
     const { transitionDuration, transitionDelay } = getComputedStyle(element);
     const toMilliseconds = (value) => Number.parseFloat(value) * (value.endsWith("ms") ? 1 : 1000) || 0;
     const delays = transitionDelay.split(",").map(toMilliseconds);

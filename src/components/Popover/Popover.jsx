@@ -148,12 +148,12 @@ export const Popover = ({
      * focus the target. Touch is excluded: a tap leaves a keyboard-opened popover open.
      */
     const handleTargetPointerDown = (event) => {
-        if (isOnTarget(event)) {
-            pointerTypeRef.current = event.pointerType;
+        if (!isOnTarget(event)) {
+            return;
         }
 
-        const isMousePress = event.pointerType !== "touch" && isOnTarget(event);
-        if (!isMousePress) {
+        pointerTypeRef.current = event.pointerType;
+        if (event.pointerType === "touch") {
             return;
         }
 

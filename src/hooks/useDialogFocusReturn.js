@@ -17,12 +17,9 @@ export const useDialogFocusReturn = () => {
         const element = returnFocusRef.current;
         returnFocusRef.current = undefined;
 
-        if (!element?.isConnected) {
-            return false;
+        if (element?.isConnected) {
+            element.focus();
         }
-
-        element.focus();
-        return true;
     });
 
     const onCloseAutoFocus = useMemoizedFn((event) => {

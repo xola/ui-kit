@@ -40,9 +40,6 @@ export const BottomSheet = ({
         }
     };
 
-    /** Drops the click event so `onClose` keeps being called with no arguments. */
-    const handleClose = () => onClose();
-
     const overlayHandlers = getBackdropHandlers(handleOverlayClick);
 
     // iOS mobile browsers report an unreliable `vh`/`dvh` (collapsing address bar), so cap the sheet
@@ -82,7 +79,7 @@ export const BottomSheet = ({
                             type="button"
                             aria-label="Close"
                             className="absolute right-4 top-4 z-10 p-1 text-black hover:text-gray-darker"
-                            onClick={handleClose}
+                            onClick={() => onClose()}
                         >
                             <CloseIcon />
                         </button>

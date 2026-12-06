@@ -1,6 +1,6 @@
 import { useMemoizedFn } from "ahooks";
 import { useState } from "react";
-import { getInitialCurrentMonth, getInitialEndMonth, getInitialStartMonth } from "./DatePicker.helpers";
+import { getInitialCurrentMonth, getInitialEndMonth } from "./DatePicker.helpers";
 
 /**
  * The change handlers report to `onMonthChange` and stay stable, so the captions built from them are not rebuilt every
@@ -10,7 +10,7 @@ export const useDatePickerMonths = ({ value, variant, defaultMonth, timezoneName
     const [currentMonth, setCurrentMonth] = useState(
         () => defaultMonth ?? getInitialCurrentMonth(value, variant, timezoneName),
     );
-    const [leftMonth, setLeftMonth] = useState(() => defaultMonth ?? getInitialStartMonth(value));
+    const [leftMonth, setLeftMonth] = useState(() => defaultMonth ?? value?.from ?? new Date());
     const [rightMonth, setRightMonth] = useState(() => getInitialEndMonth(value, timezoneName));
 
     const handleMonthChange = useMemoizedFn((month) => {

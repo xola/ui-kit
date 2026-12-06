@@ -9,7 +9,6 @@ import type { Dayjs } from "dayjs";
 import { isArray, isDate, isPlainObject, mapValues } from "es-toolkit/compat";
 import { dateMatchModifiers, type DayPickerProps, type Matcher } from "react-day-picker";
 import { de, enGB, enUS, es, fr } from "react-day-picker/locale";
-import cn from "../../helpers/classnames";
 import { isSame, now, toDate } from "../../utils/date";
 
 type DayPickerLocaleProps = Pick<DayPickerProps, "locale" | "weekStartsOn">;
@@ -41,8 +40,6 @@ export interface DateRangeValue {
     to?: Date | null;
 }
 
-export const hasRange = (days: DateRangeValue | null | undefined): boolean => Boolean(days?.from && days?.to);
-
 export const hasDistinctRange = (days: DateRangeValue | null | undefined): boolean => {
     if (!days?.from || !days?.to) {
         return false;
@@ -50,8 +47,6 @@ export const hasDistinctRange = (days: DateRangeValue | null | undefined): boole
 
     return days.from.getTime() !== days.to.getTime();
 };
-
-export const getInitialStartMonth = (value: DateRangeValue | null | undefined): Date => value?.from ?? new Date();
 
 export const getInitialEndMonth = (value: DateRangeValue | null | undefined, timezoneName: string | null): Date => {
     if (!value?.from || !value?.to) {
@@ -111,7 +106,7 @@ export const getSelectedValue = (
     return now(value, timezoneName).toDate();
 };
 
-export const addDayToRange = (day: Date, { from, to }: DateRangeValue): DateRangeValue => {
+const addDayToRange = (day: Date, { from, to }: DateRangeValue): DateRangeValue => {
     return from ? { from, to: day } : { from: day, to };
 };
 
@@ -130,7 +125,7 @@ export const getNextRange = (day: Date, value: DateRangeValue, timezoneName: str
     const clicked = now(day, timezoneName);
     const clickedStart = toDate(clicked);
 
-    if (hasRange(value)) {
+    if (from && to) {
         return { from: clickedStart, to: null };
     }
 
@@ -157,7 +152,7 @@ const isDateList = (days: unknown): days is Date[] => isArray(days) && days.ever
 // Date arrays are pre-computed into a Set of day keys: a per-cell `some()` over the array
 // costs a timezone conversion per element per day cell.
 export const createDayMatcher = (days: DayMatcher, timezoneName?: string | null): ((date: Date) => boolean) => {
-    if (!days || (Array.isArray(days) && days.length === 0)) {
+    if (!days) {
         return () => false;
     }
 
@@ -171,25 +166,4 @@ export const createDayMatcher = (days: DayMatcher, timezoneName?: string | null)
 
 export const getModifiersClassNames = (modifiers: Record<string, unknown> = {}) => {
     return mapValues(modifiers, (_, name) => `ui-day-${name}`);
-};
-
-interface DayPickerClassNameOptions {
-    isDateRangeStyle?: boolean;
-    isDateSelectedRangeStyle?: boolean;
-    hasCustomContent?: boolean;
-    withMaxWidth?: boolean;
-}
-
-export const getDayPickerClassName = ({
-    isDateRangeStyle = false,
-    isDateSelectedRangeStyle = false,
-    hasCustomContent = false,
-    withMaxWidth = false,
-}: DayPickerClassNameOptions = {}): string => {
-    return cn(
-        "ui-date-picker rounded-lg pt-3",
-        (withMaxWidth || isDateSelectedRangeStyle) && "max-w-[400px]",
-        (isDateRangeStyle || isDateSelectedRangeStyle) && "date-range-picker",
-        hasCustomContent && "has-custom-content",
-    );
 };

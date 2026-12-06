@@ -40,7 +40,6 @@ export const useOpenLayerProps = (isOpen, owner, onDismiss) => {
 
     return {
         ref: setElement,
-        "data-ui-kit-layer": isOpen ? "open" : undefined,
         "data-backdrop-owner": owner,
     };
 };

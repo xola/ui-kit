@@ -70,12 +70,6 @@ const getErroredIds = (manifest) => {
         .map(([id]) => id);
 };
 
-const getIds = async (dir, extension) => {
-    const files = await fs.readdir(dir);
-
-    return files.filter((file) => file.endsWith(extension)).map((file) => file.slice(0, -extension.length));
-};
-
 const comparePixels = async ({ id, basePng, headPng, diffDir }) => {
     const base = PNG.sync.read(basePng);
     const head = PNG.sync.read(headPng);
@@ -231,16 +225,7 @@ export const runCompare = async ({ baseDir, headDir, visualDir = VISUAL_DIR, acc
     const baseErrored = getErroredIds(baseManifest);
     const baseErroredSet = new Set(baseErrored);
     const headErrored = new Set(getErroredIds(headManifest));
-    const ids = [
-        ...new Set([
-            ...Object.keys(baseManifest),
-            ...Object.keys(headManifest),
-            ...(await getIds(baseDir, ".png")),
-            ...(await getIds(headDir, ".png")),
-            ...(await getIds(baseDir, ".aria.yml")),
-            ...(await getIds(headDir, ".aria.yml")),
-        ]),
-    ].sort();
+    const ids = [...new Set([...Object.keys(baseManifest), ...Object.keys(headManifest)])].sort();
 
     const diffDir = path.join(visualDir, "diff");
     const reportPath = path.join(visualDir, "report.html");

@@ -76,7 +76,7 @@ const FlashMessage = ({ text, className, onClose, toastObject }) => {
     const handleClose = (event) => onClose(event, toastObject);
 
     return (
-        <div key={toastObject.id} className={cn(className, stageClasses[stage])}>
+        <div className={cn(className, stageClasses[stage])}>
             <div className="w-full">{text}</div>
             {onClose && (
                 <div
@@ -110,7 +110,7 @@ export const flash = {
             finalProps.duration = Number.POSITIVE_INFINITY;
         }
 
-        const classNames = flash.getStyles(color, size, className, canClose);
+        const classNames = flash.getStyles(color, size, className);
         return toast.custom(flash.container.bind(this, text, classNames, canClose ? onClose : null), finalProps);
     },
 

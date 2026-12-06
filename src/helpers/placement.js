@@ -21,5 +21,5 @@ export const toSideAlign = (placement) => {
     const [side, align = "center"] = typeof placement === "string" ? placement.split("-") : [];
     const isValid = SIDES.includes(side) && ALIGNS.includes(align);
 
-    return isValid ? { side, align } : { ...FALLBACK };
+    return isValid ? { side, align } : FALLBACK;
 };

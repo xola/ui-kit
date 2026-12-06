@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import cn from "../../helpers/classnames";
 import { useFormStatusSafe } from "../../helpers/reactFeatures";
 import { CheckIcon } from "../../icons";
+import { FadeIn } from "../Animation/FadeIn";
 import { Spinner } from "../Spinner";
 import { Button } from "./Button";
 
@@ -16,26 +17,6 @@ const loadingColors = {
 };
 
 const indicatorClassName = "relative -top-0.25 text-white";
-
-const SubmitButtonIndicator = ({ children }) => {
-    const [isVisible, setIsVisible] = useState(false);
-
-    useEffect(() => {
-        let frame = requestAnimationFrame(() => {
-            frame = requestAnimationFrame(() => setIsVisible(true));
-        });
-
-        return () => cancelAnimationFrame(frame);
-    }, []);
-
-    return (
-        <span className={cn("transition-all duration-700", isVisible ? "opacity-100" : "opacity-0")}>{children}</span>
-    );
-};
-
-SubmitButtonIndicator.propTypes = {
-    children: PropTypes.node.isRequired,
-};
 
 export const SubmitButton = ({
     color = "primary",
@@ -82,7 +63,7 @@ export const SubmitButton = ({
                 )}
             >
                 {showTransition && (
-                    <SubmitButtonIndicator>
+                    <FadeIn tag="span" enter="transition-all duration-700">
                         {showSuccess && (
                             <CheckIcon
                                 size="medium"
@@ -93,7 +74,7 @@ export const SubmitButton = ({
                         {isBusy && !showSuccess && (
                             <Spinner size="current" color="current" className={indicatorClassName} />
                         )}
-                    </SubmitButtonIndicator>
+                    </FadeIn>
                 )}
             </span>
             <span className={cn(showTransition ? "flex-shrink flex-grow opacity-0" : "opacity-100")}>{children}</span>

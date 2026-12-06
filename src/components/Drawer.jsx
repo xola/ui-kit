@@ -48,14 +48,8 @@ export const Drawer = forwardRef(
         }, [isOpen]);
 
         // Escape and outside presses pass `false`; the close button passes its click event.
-        const handleOverlayClick = () => onClose(false);
-        const overlayHandlers = getBackdropHandlers(handleOverlayClick);
-
-        const handleOpenChange = (open) => {
-            if (!open) {
-                onClose(false);
-            }
-        };
+        const requestClose = () => onClose(false);
+        const overlayHandlers = getBackdropHandlers(requestClose);
 
         return (
             <BackdropOwnerContext.Provider value={backdropOwner}>
@@ -66,14 +60,14 @@ export const Drawer = forwardRef(
                         "ui-drawer group/drawer fixed inset-0 z-30 overflow-hidden [--ui-dialog-out-duration:500ms] data-[state=closed]:animate-dialog-hold",
                         classNames.dialog,
                     )}
-                    onOpenChange={handleOpenChange}
+                    onOpenChange={(open) => !open && requestClose()}
                     data-testid={dataTestId}
                 >
                     <div
-                        className={cn(
-                            "flex",
-                            isIOS ? `h-[${viewportHeight}px] max-h-[${viewportHeight}px] w-full` : "h-screen w-full",
-                        )}
+                        style={
+                            isIOS && viewportHeight ? { height: viewportHeight, maxHeight: viewportHeight } : undefined
+                        }
+                        className={cn("flex", isIOS ? "w-full" : "h-screen w-full")}
                     >
                         <div
                             className={cn(

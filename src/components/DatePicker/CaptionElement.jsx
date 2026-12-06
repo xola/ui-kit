@@ -10,7 +10,7 @@ export const createCaptionElement = ({
     locale,
     onChange,
 }) => {
-    if ((!shouldShowYearPicker && !shouldShowMonthSelector) || !currentMonth) {
+    if (!shouldShowYearPicker && !shouldShowMonthSelector) {
         return undefined;
     }
 

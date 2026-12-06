@@ -87,9 +87,6 @@ export const Modal = ({
         }
     };
 
-    /** Drops the click event so `onClose` keeps being called with no arguments. */
-    const handleClose = () => onClose();
-
     const backdropHandlers = getBackdropHandlers(handleBackdropClick);
 
     return (
@@ -136,7 +133,7 @@ export const Modal = ({
                                 <button
                                     type="button"
                                     className="absolute right-0 top-0 m-4 hidden p-2 text-black hover:text-gray-darker sm:block"
-                                    onClick={handleClose}
+                                    onClick={() => onClose()}
                                 >
                                     <CloseIcon />
                                 </button>

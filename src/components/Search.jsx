@@ -68,22 +68,6 @@ SearchMenuFooter.propTypes = {
     hasResults: PropTypes.bool.isRequired,
 };
 
-const ShortcutKeyHint = ({ isVisible }) => {
-    if (!isVisible) {
-        return null;
-    }
-
-    return (
-        <>
-            <Key char="cmd" /> <Key char="K" />
-        </>
-    );
-};
-
-ShortcutKeyHint.propTypes = {
-    isVisible: PropTypes.bool.isRequired,
-};
-
 const ClearSearchHint = ({ isVisible, showClearText }) => {
     if (!isVisible) {
         return null;
@@ -284,7 +268,11 @@ export const Search = ({
                 />
 
                 <div className="pointer-events-none absolute inset-y-0 right-0 hidden items-center space-x-1 pr-3 lg:flex">
-                    <ShortcutKeyHint isVisible={isClient && showShortcutKey} />
+                    {isClient && showShortcutKey && (
+                        <>
+                            <Key char="cmd" /> <Key char="K" />
+                        </>
+                    )}
                 </div>
             </div>
 

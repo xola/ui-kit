@@ -84,28 +84,6 @@ const rangeGroups = {
     year: ["LAST_YEAR", "TRAILING_YEAR", "THIS_YEAR", "NEXT_YEAR", "LEADING_YEAR"],
 };
 
-const defaultRanges = Object.keys(rangeGroups);
-
-const dateRangeEntries = Object.entries(rangeGroups).map(([key, optionNames]) => [
-    key,
-    {
-        label: capitalize(key),
-        rangeOptions: optionNames.map((name) => ({
-            value: rangeOptions[name],
-            label: rangeLabels[rangeOptions[name]],
-        })),
-    },
-]);
-const dateRanges = Object.fromEntries(dateRangeEntries);
-
-const filterFutureDates = (rangeOptions, isFutureDatesAllowed, futureDates) => {
-    if (!isFutureDatesAllowed) {
-        return rangeOptions.filter((option) => !futureDates.has(option.value));
-    }
-
-    return rangeOptions;
-};
-
 const futureDates = new Set([
     rangeOptions.NEXT_DAY,
     rangeOptions.NEXT_WEEK,
@@ -117,6 +95,15 @@ const futureDates = new Set([
     rangeOptions.LEADING_QUARTER,
     rangeOptions.LEADING_YEAR,
 ]);
+
+const dateRangeGroups = Object.entries(rangeGroups).map(([key, optionNames]) => ({
+    key,
+    label: capitalize(key),
+    rangeOptions: optionNames.map((name) => ({
+        value: rangeOptions[name],
+        label: rangeLabels[rangeOptions[name]],
+    })),
+}));
 
 /** Range spanning the whole unit (day, week, month, quarter, year) `offset` units from today. */
 const wholePeriod = (offset, unit) => (timezone) => {
@@ -193,19 +180,18 @@ export const RelativeDateRange = ({
         <div className="flex space-x-2">
             <Select size="medium" value={value} className="pr-8 leading-5" onChange={handleChange}>
                 <option value="">Relative Date Range</option>
-                {defaultRanges.map((rangeKey) => {
-                    const range = dateRanges[rangeKey];
-
-                    return (
-                        <optgroup key={rangeKey} label={range.label}>
-                            {filterFutureDates(range.rangeOptions, isFutureDatesAllowed, futureDates).map((option) => (
-                                <option key={option.value} value={option.value}>
-                                    {option.label}
-                                </option>
-                            ))}
-                        </optgroup>
-                    );
-                })}
+                {dateRangeGroups.map(({ key, label, rangeOptions: options }) => (
+                    <optgroup key={key} label={label}>
+                        {(isFutureDatesAllowed
+                            ? options
+                            : options.filter((option) => !futureDates.has(option.value))
+                        ).map((option) => (
+                            <option key={option.value} value={option.value}>
+                                {option.label}
+                            </option>
+                        ))}
+                    </optgroup>
+                ))}
             </Select>
             {showApply && <Button onClick={onSubmit}>Apply</Button>}
         </div>
