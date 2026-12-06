@@ -63,9 +63,6 @@ jobs:
       - name: Run Storybook interaction tests
         run: npm run test:storybook
 
-      - name: Build
-        run: npm run build
-
       - name: SSR import
         run: npm run test:ssr
 

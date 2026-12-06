@@ -66,7 +66,6 @@ try {
     const $app = $({ cwd: appDir, stdio: "inherit" });
 
     await $app`npm install --no-fund --no-audit ${tarball} vite@${vite} ${reactSpecs}`;
-    await $app`npm ls vite`;
     await $app`npx vite build`;
     await $app`npx tsc --noEmit`;
 

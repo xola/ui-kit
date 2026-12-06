@@ -13,8 +13,6 @@ export default defineConfig({
                 extends: "./vite.config.js",
                 test: {
                     name: "unit",
-                    globals: true,
-                    environment: "node",
                     include: ["src/**/*.test.{js,jsx}", ".storybook/**/*.test.js", "scripts/**/*.test.js"],
                 },
             },
