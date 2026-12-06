@@ -11,5 +11,8 @@ type LocalizedDayPickerProps = DayPickerProps & { localeCode: string };
 const keepSelectionControlled = () => undefined;
 
 export const LocalizedDayPicker = ({ localeCode, ...rest }: LocalizedDayPickerProps) => {
-    return <DayPicker onSelect={keepSelectionControlled} {...getDayPickerLocale(localeCode)} {...rest} />;
+    // Spreading a union-typed DayPickerProps into JSX makes TS check every mode's `onSelect` against every other's,
+    // so the union collapses into one DayPickerProps at the boundary instead.
+    const props = { onSelect: keepSelectionControlled, ...getDayPickerLocale(localeCode), ...rest };
+    return <DayPicker {...(props as DayPickerProps)} />;
 };
