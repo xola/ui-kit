@@ -183,19 +183,28 @@ The Storybook tests need Playwright's Chromium browser the first time:
 npx playwright install chromium
 ```
 
-ui-kit supports React 18 and 19, and CI runs every check on both. The checkout installs React 18 from the lockfile. To run the Storybook tests on React 19:
+ui-kit supports React 18 and 19, and CI runs every check on both. The lockfile installs React 18 by default. To run the Storybook tests on React 19:
 
 1. Install React 19 without saving it: `npm run react:19`
 2. Run the tests against it: `VITE_REACT_MAJOR=19 npm run test:storybook`
 3. Go back to the lockfile's React 18: `npm run react:18`
 
-Two more checks run in CI and are worth running before you open a release PR:
+Every CI check runs on React 18 and 19. Besides the unit and Storybook tests, the same legs run the
+type check and these checks, all worth running before you open a release PR:
 
 ```bash
 npm run build
 npm run test:ssr                                  # Imports build/index.js in Node
+npm run test:bundle-size                          # Fails if tree-shaking regresses
 npm run test:consumer -- --vite 8 --react 19      # Packs ui-kit, installs it in a Vite 8 app, then type-checks and builds
 ```
+
+### Visual regression
+
+`npm run visual:capture` screenshots every story into `.visual/current` and
+`npm run visual:compare` diffs them against `.visual/baseline`. Capture a baseline on the branch
+you are comparing against, capture the current one after your changes, then read the report
+`visual:compare` prints.
 
 ## Advanced
 ### Integrate your app with a locally installed UI Kit
@@ -278,7 +287,6 @@ npm run build
 np <your-new-version> --tag=next --yolo
 ```
 
-Then make sure to push all the tags upstream to `xola/ui-kit` repo:
-```
-git push <upstream-remote> master --tags
-```
+The Actions workflow does not create a git tag. Pushing to `master` also republishes the Storybook
+to ui.xola.io (`.github/workflows/publish.yml`, gh-pages), so a merge there is enough for the docs
+site: no manual publish is needed for it.

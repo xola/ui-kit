@@ -2,6 +2,8 @@
 paths:
     - "**/*.test.js"
     - "**/*.test.jsx"
+    - "**/*.test.ts"
+    - "**/*.test.tsx"
     - "src/stories/**"
 ---
 
