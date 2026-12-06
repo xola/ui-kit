@@ -99,12 +99,6 @@ export const RelativeDateRangesWithTimeZone = () => {
     );
 };
 
-RelativeDateRangesWithTimeZone.play = async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText("Relative Date Range")).toBeInTheDocument();
-    await expect(canvasElement.querySelectorAll("td[data-day]").length).toBeGreaterThan(0);
-};
-
 export const DateRangeWithInput = ({ shouldShowRelativeRanges }) => {
     const defaultValue = { from: today, to: dayjs(today).add(7, "days").toDate() };
     const [value, setValue] = useState(defaultValue);

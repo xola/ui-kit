@@ -81,8 +81,10 @@ export const Visible = () => {
 Visible.play = async ({ canvas }) => {
     const content = canvas.getByText("Faded into view");
     await waitFor(() => expect(content).toBeVisible(), { timeout: 2000 });
-    await waitFor(() => expect(content).toHaveClass("rested"), { timeout: 2000 });
-    await expect(content).toHaveClass("transition-opacity", "duration-700", "opacity-100", "scale-100", "rested");
+    await waitFor(
+        () => expect(content).toHaveClass("transition-opacity", "duration-700", "opacity-100", "scale-100", "rested"),
+        { timeout: 2000 },
+    );
     await expect(getComputedStyle(content).transform).toBe("matrix(1, 0, 0, 1, 0, 0)");
 };
 

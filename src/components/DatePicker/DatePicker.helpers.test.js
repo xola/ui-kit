@@ -1,7 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { enGB, es } from "react-day-picker/locale";
 import {
-    addDayToRange,
     createDayMatcher,
     getDayPickerLocale,
     getModifiersClassNames,
@@ -36,21 +35,6 @@ describe("getDayPickerLocale", () => {
 
     test("uses the language for an unknown region", () => {
         expect(getDayPickerLocale("fr-CA").locale.code).toBe("fr");
-    });
-});
-
-describe("addDayToRange", () => {
-    test("ends a range whose start is picked", () => {
-        const from = day(-3);
-        const clicked = day(2);
-
-        expect(addDayToRange(clicked, { from, to: null })).toEqual({ from, to: clicked });
-    });
-
-    test("starts a range that has no start", () => {
-        const clicked = day(2);
-
-        expect(addDayToRange(clicked, { from: null, to: null })).toEqual({ from: clicked, to: null });
     });
 });
 

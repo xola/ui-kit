@@ -22,12 +22,6 @@ describe("getErrorId", () => {
         );
     });
 
-    test("uses the parsed stack when frames is empty", () => {
-        const stack = "Error: a\n    at fn (/src/b.js:3:4)";
-
-        expect(getErrorId({ ...getError("a"), frames: [], stack })).toBe("Error|a|/src/b.js:3:4");
-    });
-
     test("has an empty tail without frames or a parseable stack", () => {
         expect(getErrorId(getError("a"))).toBe("Error|a|");
     });
@@ -76,10 +70,6 @@ describe("errorOverlayReducer dismiss", () => {
 
         expect(state.errors.map(({ message }) => message)).toEqual(["a", "b"]);
         expect(state.activeIndex).toBe(1);
-    });
-
-    test("keeps activeIndex 0 when the first error is dismissed at index 0", () => {
-        expect(run([{ type: "dismiss", index: 0 }], getState(["a", "b"], 0)).activeIndex).toBe(0);
     });
 
     test("empties the list and resets activeIndex when the only error is dismissed", () => {

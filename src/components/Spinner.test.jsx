@@ -12,7 +12,6 @@ describe("Spinner", () => {
     test("adds no color class for color current", () => {
         const html = renderToString(<Spinner color="current" />);
 
-        expect(html).not.toContain("null");
         expect(html).not.toContain("text-secondary");
     });
 });

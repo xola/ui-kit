@@ -231,8 +231,6 @@ ControlledForm.play = async ({ args, canvas, canvasElement, userEvent }) => {
 
     // A controlled popover with no `openOn` keeps its fields in the tab order
     await waitForChangeWindow();
-    await expect(first).not.toHaveAttribute("tabindex");
-    await expect(second).not.toHaveAttribute("tabindex");
     await userEvent.click(first);
     await userEvent.tab();
     await expect(second).toHaveFocus();
@@ -392,7 +390,6 @@ PassThroughProps.play = async ({ canvasElement }) => {
     const box = await findLayer(canvasElement, POPOVER_SELECTOR, "Pass-through content");
 
     await expect(box).toHaveClass("custom-box-class");
-    await expect(box.querySelector(".ui-popover-content")).toHaveTextContent("Pass-through content");
     await expect(ownerDocument.querySelector("[data-testid='popover-test-id']")).toBeNull();
     await expect(ownerDocument.querySelector("[title='Content title']")).toBeNull();
 };

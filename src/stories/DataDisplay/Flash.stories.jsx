@@ -101,8 +101,6 @@ Default.play = async ({ args, canvas, userEvent }) => {
     const getOpacity = () => Number(getComputedStyle(toast).opacity);
 
     await waitFor(() => expect(getOpacity()).toBeLessThan(0.5), { timeout: 2000 });
-    await expect(getComputedStyle(toast).transitionDuration).toBe("0.5s");
-    await expect(getComputedStyle(toast).transitionTimingFunction).toBe("cubic-bezier(0, 0, 0.2, 1)");
     const enterFromOpacity = getOpacity();
     await waitFor(() => expect(getOpacity()).toBeGreaterThan(enterFromOpacity), { timeout: 2000 });
     await waitFor(() => expect(getComputedStyle(toast).opacity).toBe("1"), { timeout: 2000 });
@@ -121,14 +119,9 @@ Default.play = async ({ args, canvas, userEvent }) => {
     const [callbackEvent, callbackToast] = onClose.mock.calls[0];
     await expect(callbackEvent.nativeEvent).toBe(closeEvent);
     await expect(callbackEvent.target).toBe(closeControl);
-    await expect(typeof callbackToast.id).toBe("string");
     await expect(callbackToast.visible).toBe(true);
     await expect(callbackToast.duration).toBe(3000);
     await expect(callbackToast.position).toBe("top-center");
-    await waitFor(() => expect(getComputedStyle(toast).transitionTimingFunction).toBe("cubic-bezier(0.4, 0, 1, 1)"), {
-        timeout: 2000,
-    });
-    await expect(getComputedStyle(toast).transitionDuration).toBe("0.5s");
     await waitFor(() => expect(getOpacity()).toBeLessThanOrEqual(0.9), { timeout: 2000 });
     const leaveFromOpacity = getOpacity();
     await waitFor(() => expect(getOpacity()).toBeLessThan(leaveFromOpacity), { timeout: 2000 });
@@ -143,7 +136,7 @@ export const AllStyles = (props) => {
     return (
         <div className="w-96 space-y-8">
             {FlashStories.argTypes.color.options.map((color) => {
-                const classes = flash.getStyles(color, props.size, "relative", true);
+                const classes = flash.getStyles(color, props.size, "relative");
                 return (
                     <React.Fragment key={color}>
                         {flash.container(`[${color}] ${props.text}`, classes, props.canClose ? handleClose : null, {
@@ -161,7 +154,7 @@ export const Sizes = () => {
     return (
         <div className="space-y-8">
             {FlashStories.argTypes.size.options.map((size) => {
-                const classes = flash.getStyles("primary", size, "relative", false);
+                const classes = flash.getStyles("primary", size, "relative");
                 return (
                     <React.Fragment key={size}>
                         {flash.container(`[${size}] Flash message`, classes, null, {

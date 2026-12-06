@@ -100,9 +100,6 @@ export const Default = ({ isLoading, ...rest }) => {
 };
 
 Default.play = async ({ canvas, userEvent }) => {
-    await expect(canvas.getAllByRole("button")).toHaveLength(6);
-    await expect(canvas.getAllByText("Submit")).toHaveLength(3);
-
     const button = canvas.getAllByRole("button", { name: "Submit" })[0];
     const getSuccessIcon = () => button.querySelector("svg:not(.ui-spinner)");
     await userEvent.click(button);

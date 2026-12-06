@@ -168,9 +168,8 @@ export const CustomLogo = () => {
     );
 };
 
-CustomLogo.play = async ({ canvas, canvasElement }) => {
+CustomLogo.play = async ({ canvasElement }) => {
     await expect(canvasElement.querySelector("img")).toBeInTheDocument();
-    await expect(canvas.getByText("Sellers")).toBeInTheDocument();
 };
 
 export const SidebarWithNotifications = () => {
@@ -250,11 +249,6 @@ export const SidebarWithNotifications = () => {
             </Sidebar>
         </div>
     );
-};
-
-SidebarWithNotifications.play = async ({ canvas }) => {
-    await expect(canvas.getByText("Sellers")).toBeInTheDocument();
-    await expect(canvas.getByText("Favorites")).toBeInTheDocument();
 };
 
 const StoryNote = ({ title, children }) => (

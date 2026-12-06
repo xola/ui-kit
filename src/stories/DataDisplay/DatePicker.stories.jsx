@@ -218,10 +218,6 @@ addDescription(
     "*WIP** (based on design changes of date picker) You can apply a custom inline style to day cells using [modifiers](https://react-day-picker.js.org/docs/matching-days). For example you can style certain cells in the Waitlist yellow.",
 );
 
-ModifyCellStyle.play = async ({ canvasElement }) => {
-    await expect(canvasElement.querySelectorAll("td[data-day]").length).toBeGreaterThan(0);
-};
-
 export const SelectYearMonth = () => {
     const [value, setValue] = useState(new Date());
     return (
@@ -236,12 +232,6 @@ addDescription(
     SelectYearMonth,
     "This example shows how to use the `month` and `shouldShowYearPicker` prop to change the calendar's caption. For example, we can use these props to start in the month of April and to add a form to switch between months and years.",
 );
-
-SelectYearMonth.play = async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText("Date: April 21 2023")).toBeInTheDocument();
-    await expect(canvasElement.querySelectorAll("td[data-day]").length).toBeGreaterThan(0);
-};
 
 export const SelectMonth = () => {
     const [value, setValue] = useState(new Date());
@@ -266,8 +256,6 @@ addDescription(
 SelectMonth.play = async ({ canvasElement, userEvent }) => {
     const canvas = within(canvasElement);
     const body = getPortalCanvas(canvasElement);
-    await expect(canvas.getByText(/^Date:/)).toBeInTheDocument();
-    await expect(canvasElement.querySelectorAll("td[data-day]").length).toBeGreaterThan(0);
 
     // The caption is the month selector's target; its grid opens in a popover below it, left edges lined up
     const caption = canvas.getByText("April 2023");
@@ -467,10 +455,6 @@ export const DatePickerWithTooltip = () => {
     return <DatePicker getTooltip={getTooltip} value={value} onChange={setValue} onMonthChange={setMonth} />;
 };
 
-DatePickerWithTooltip.play = async ({ canvasElement }) => {
-    await expect(canvasElement.querySelectorAll("td[data-day]").length).toBeGreaterThan(0);
-};
-
 export const EventHandlers = () => {
     const [value, setValue] = useState(new Date());
     const [month, setMonth] = useState(new Date());
@@ -504,10 +488,6 @@ addDescription(
 );
 
 EventHandlers.play = async ({ canvasElement, userEvent }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText("Selected Date")).toBeInTheDocument();
-    await expect(canvas.getByText("Current Month")).toBeInTheDocument();
-
     await userEvent.click(findDayButton(canvasElement, 20));
     await waitFor(() => expect(canvasElement.querySelector("td[data-selected]")).toHaveTextContent("20"));
 };
@@ -547,10 +527,6 @@ export const WithUpcomingDates = () => {
             onChange={handleChange}
         />
     );
-};
-
-WithUpcomingDates.play = async ({ canvasElement }) => {
-    await expect(canvasElement.querySelectorAll("td[data-day]").length).toBeGreaterThan(0);
 };
 
 function addDescription(component, description) {

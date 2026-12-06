@@ -512,7 +512,6 @@ const expectInnerModalOnTop = async (context) => {
     const innerRect = getPanelRect(inner);
     const outerRect = getPanelRect(outer);
     const outerOnly = { x: getCenter(outerRect).x, y: outerRect.top + 10 };
-    await expect(outer).toBeInTheDocument();
     await expect(isOutside(outerOnly, innerRect)).toBe(true);
     await expect(getPanel(inner)).toContainElement(getPaintedAt(ownerDocument, getCenter(innerRect)));
     await expect(getPaintedAt(ownerDocument, outerOnly)).toBe(getOverlay(inner));

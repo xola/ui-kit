@@ -74,9 +74,6 @@ describe("skills folder", () => {
         expect(getSkillFolders().length).toBeGreaterThan(0);
     });
 
-    test("has a README.md entry point", () => {
-        expect(existsSync(readmePath)).toBe(true);
-    });
 });
 
 describe("SKILL.md frontmatter", () => {

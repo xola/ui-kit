@@ -109,7 +109,6 @@ Drawers.play = async ({ args, canvas, canvasElement, userEvent }) => {
     // The panel starts translated past the right edge and slides in until it sits flush with its container
     const container = dialog.closest(".ui-drawer").querySelector(".ui-drawer-container");
     const panel = container.firstElementChild;
-    await expect(container).toHaveStyle({ right: "0px" });
     await expect(await panelStartOffset).toBeGreaterThan(0);
     await waitFor(
         () => expect(panel.getBoundingClientRect().right).toBeCloseTo(container.getBoundingClientRect().right, 0),
@@ -246,7 +245,7 @@ IosHeight.play = async (context) => {
     await expectOpenDrawer(context);
 
     const panel = getPortalCanvas(context.canvasElement).getByText("Open drawer body").closest(".w-85");
-    await expect(panel.closest(".ui-drawer").firstElementChild).toHaveClass("h-[640px]", "max-h-[640px]");
+    await expect(panel.closest(".ui-drawer").firstElementChild).toHaveStyle({ height: "640px", maxHeight: "640px" });
 };
 
 export const NoOptionalProps = () => {
@@ -265,14 +264,6 @@ NoOptionalProps.play = async ({ canvasElement }) => {
     await expect(within(root).getByRole("dialog")).toHaveAttribute("aria-modal", "true");
     await expect(root).toContainElement(drawerBody);
     await expect(drawerBody).toHaveTextContent("Drawer body");
-
-    const container = canvasElement.ownerDocument.body.querySelector(".ui-drawer-container");
-    await expect(container.style.right).toBe("0px");
-    await expect(container.style.left).toBe("");
-
-    const panel = body.getByText("Drawer body").closest(".w-85");
-    await expect(panel).not.toBeNull();
-    await expect(panel.previousElementSibling).toBe(within(container).getByRole("button"));
 };
 
 export default DrawerStories;

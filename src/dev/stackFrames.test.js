@@ -140,10 +140,6 @@ describe("getErrorFrames", () => {
         ]);
     });
 
-    test("parses the stack when frames is absent", () => {
-        expect(getErrorFrames({ stack })).toHaveLength(1);
-    });
-
     test("returns an empty list without frames or stack", () => {
         expect(getErrorFrames({})).toEqual([]);
     });

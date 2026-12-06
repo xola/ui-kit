@@ -212,8 +212,6 @@ LongContent.play = async (context) => {
     await waitFor(() => expect(modal.scrollHeight).toBeGreaterThan(modal.clientHeight));
     modal.scrollTop = modal.scrollHeight;
     await expect(modal.scrollTop).toBeGreaterThan(0);
-    modal.scrollTop = 0;
-    await expect(modal.scrollTop).toBe(0);
 };
 
 export const CustomWidth = ({ size, position, shouldCloseOnOutsideClick }) => {

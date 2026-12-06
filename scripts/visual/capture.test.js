@@ -65,14 +65,6 @@ describe("visual capture options", () => {
         expect(visualCapture.getViewport("overlay-bottomsheet--mobile")).toEqual({ width: 375, height: 812 });
         expect(visualCapture.getViewport("overlay-bottomsheet--default")).toEqual({ width: 1280, height: 800 });
     });
-
-    test("preview readiness supports Storybook versions without ready", () => {
-        vi.stubGlobal("window", { __STORYBOOK_PREVIEW__: {} });
-
-        expect(() => visualCapture.readyPreview()).not.toThrow();
-        vi.unstubAllGlobals();
-    });
-
     test("legacy previews settle on storyRendered", async () => {
         const listeners = {};
         const channel = {

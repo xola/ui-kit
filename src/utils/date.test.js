@@ -5,7 +5,8 @@ describe("date (SSR)", () => {
     test("imports without a browser navigator", async () => {
         vi.stubGlobal("navigator", undefined);
         const { formatDate } = await import("./date");
-        expect(typeof formatDate).toBe("function");
+
+        expect(formatDate(new Date(2026, 11, 6))).toBe("2026-12-06");
         vi.unstubAllGlobals();
     });
 });

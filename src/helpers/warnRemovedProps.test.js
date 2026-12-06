@@ -45,9 +45,8 @@ describe("warnRemovedProps", () => {
 
         warnRemovedProps("Tooltip", { visible: true }, removed);
 
-        expect(resetRemovedPropWarnings).toBeTypeOf("function");
-
         resetRemovedPropWarnings();
+
         warnRemovedProps("Tooltip", { visible: true }, removed);
 
         expect(warn).toHaveBeenCalledTimes(2);
