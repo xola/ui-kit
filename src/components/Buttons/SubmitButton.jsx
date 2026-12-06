@@ -1,10 +1,11 @@
-import { Transition } from "@headlessui/react";
 import PropTypes from "prop-types";
 import React, { useEffect, useState } from "react";
 import cn from "../../helpers/classnames";
+import { useFormStatusSafe } from "../../helpers/reactFeatures";
 import { CheckIcon } from "../../icons";
+import { FadeIn } from "../Animation/FadeIn";
 import { Spinner } from "../Spinner";
-import { Button, colors } from "./Button";
+import { Button } from "./Button";
 
 const loadingColors = {
     primary: "!bg-primary-light",
@@ -14,6 +15,8 @@ const loadingColors = {
     caution: "!bg-caution-light",
     danger: "!bg-danger-light",
 };
+
+const indicatorClassName = "relative -top-0.25 text-white";
 
 export const SubmitButton = ({
     color = "primary",
@@ -27,21 +30,22 @@ export const SubmitButton = ({
     ...rest
 }) => {
     const [showSuccess, setShowSuccess] = useState(false);
+    const { pending } = useFormStatusSafe();
+    const isBusy = isLoading ?? pending;
 
     useEffect(() => {
-        if (isSuccess && !isLoading) {
+        if (isSuccess && !isBusy) {
             setShowSuccess(true);
             const timer = setTimeout(() => setShowSuccess(false), 3000);
             return () => clearTimeout(timer);
         }
 
-        if (isLoading && showSuccess) {
+        if (isBusy) {
             setShowSuccess(false);
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isSuccess, isLoading]);
+    }, [isSuccess, isBusy]);
 
-    const showTransition = isLoading || showSuccess;
+    const showTransition = isBusy || showSuccess;
 
     return (
         <Button
@@ -59,27 +63,18 @@ export const SubmitButton = ({
                 )}
             >
                 {showTransition && (
-                    <Transition
-                        appear
-                        as="span"
-                        show={showTransition}
-                        enter="transition-all duration-700"
-                        enterFrom="opacity-0"
-                        enterTo="opacity-100"
-                    >
+                    <FadeIn tag="span" enter="transition-all duration-700">
                         {showSuccess && (
                             <CheckIcon
                                 size="medium"
                                 color="current"
-                                className={cn("relative -top-0.25 text-white", {
-                                    "text-black": variant === "outline",
-                                })}
+                                className={cn(indicatorClassName, { "text-black": variant === "outline" })}
                             />
                         )}
-                        {isLoading && !showSuccess && (
-                            <Spinner size="current" color="current" className="relative -top-0.25 text-white" />
+                        {isBusy && !showSuccess && (
+                            <Spinner size="current" color="current" className={indicatorClassName} />
                         )}
-                    </Transition>
+                    </FadeIn>
                 )}
             </span>
             <span className={cn(showTransition ? "flex-shrink flex-grow opacity-0" : "opacity-100")}>{children}</span>
@@ -91,7 +86,6 @@ SubmitButton.propTypes = {
     ...Button.propTypes,
     isLoading: PropTypes.bool,
     isSuccess: PropTypes.bool,
-    variant: PropTypes.oneOf(Object.keys(colors)),
-
     disabled: PropTypes.bool,
+    type: PropTypes.oneOf(["submit", "button", "reset"]),
 };

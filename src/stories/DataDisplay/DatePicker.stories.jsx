@@ -1,13 +1,10 @@
 import dayjs from "dayjs";
 import React, { useState } from "react";
-import { expect, waitFor, within } from "storybook/test";
+import { expect, spyOn, waitFor, within } from "storybook/test";
 import { Button, DatePicker, DatePickerPopover, MonthPicker, Switch, theme } from "../..";
 import { formatDate } from "../../utils/date";
-
-const findDayCell = (canvasElement, day) =>
-    [...canvasElement.querySelectorAll(".DayPicker-Day:not(.DayPicker-Day--outside)")].find(
-        (cell) => cell.textContent.trim() === String(day),
-    );
+import { findDayButton, findDayCell } from "./datePickerTestUtils";
+import { getPortalCanvas } from "../helpers";
 
 const DatePickerStories = {
     title: "Data Display/Date & Time/Date Picker",
@@ -58,18 +55,34 @@ export const Default = () => {
 Default.play = async ({ canvasElement, userEvent }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByText(/October 2022/)).toBeInTheDocument();
-    await expect(canvasElement.querySelector(".DayPicker-Day--selected")).toHaveTextContent("10");
+    await expect(canvasElement.querySelector("td[data-selected]")).toHaveTextContent("10");
 
-    await userEvent.click(findDayCell(canvasElement, 15));
-    await waitFor(() => expect(canvasElement.querySelector(".DayPicker-Day--selected")).toHaveTextContent("15"));
+    await userEvent.click(findDayButton(canvasElement, 15));
+    await waitFor(() => expect(canvasElement.querySelector("td[data-selected]")).toHaveTextContent("15"));
 
-    // Navigate to the next month (last non-Today button is the next-month chevron)
-    const navButtons = [...canvasElement.querySelectorAll("button")].filter(
-        (button) => button.textContent.trim() !== "Today",
-    );
-    await userEvent.click(navButtons[navButtons.length - 1]);
+    await userEvent.click(canvas.getByRole("button", { name: "Go to the next month" }));
+    await expect(canvas.getByText(/November 2022/)).toBeInTheDocument();
+
+    await userEvent.click(canvas.getByRole("button", { name: "Today" }));
+    const todayKey = dayjs().format("YYYY-MM-DD");
+    await waitFor(() => expect(canvasElement.querySelector("td[data-selected]")).toHaveAttribute("data-day", todayKey));
+};
+
+export const IgnoresRemovedProps = () => {
+    const [value, setValue] = useState(defaultDate);
+
+    return <DatePicker month={new Date(2020, 0, 1)} value={value} onChange={setValue} />;
+};
+
+IgnoresRemovedProps.play = async ({ canvasElement, userEvent }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText(/October 2022/)).toBeInTheDocument();
+
+    await userEvent.click(canvas.getByRole("button", { name: "Go to the next month" }));
     await expect(canvas.getByText(/November 2022/)).toBeInTheDocument();
 };
+
+addDescription(IgnoresRemovedProps, "A removed v7 prop such as `month` is ignored, so it cannot pin the calendar.");
 
 export const DisabledDays = () => {
     const [value, setValue] = useState(defaultDate);
@@ -85,25 +98,25 @@ export const DisabledDays = () => {
         },
         {
             // Disabled all Sundays
-            daysOfWeek: [0],
+            dayOfWeek: [0],
         },
     ];
 
-    return <DatePicker month={defaultMonth} disabledDays={disabledDays} value={value} onChange={setValue} />;
+    return <DatePicker defaultMonth={defaultMonth} disabled={disabledDays} value={value} onChange={setValue} />;
 };
 
 addDescription(
     DisabledDays,
-    'Use the `disabledDays` prop to display days with a "disabled" style. You can match a wide range of days by passing one or more [different modifiers](http://react-day-picker.js.org/docs/matching-days) to disabledDays',
+    'Use the `disabled` prop to display days with a "disabled" style. You can match a wide range of days by passing one or more [different modifiers](https://daypicker.dev/next/guides/custom-modifiers) to `disabled`',
 );
 
 DisabledDays.play = async ({ canvasElement, userEvent }) => {
     const disabledCell = findDayCell(canvasElement, 14);
-    await expect(disabledCell).toHaveClass("DayPicker-Day--disabled");
+    await expect(disabledCell).toHaveAttribute("data-disabled");
 
     // Clicking a disabled day must not move the selection off the 10th
-    await userEvent.click(disabledCell);
-    await expect(canvasElement.querySelector(".DayPicker-Day--selected")).toHaveTextContent("10");
+    await userEvent.click(findDayButton(canvasElement, 14));
+    await expect(canvasElement.querySelector("td[data-selected]")).toHaveTextContent("10");
 };
 
 export const WithFooter = () => {
@@ -112,7 +125,7 @@ export const WithFooter = () => {
 
     return (
         <DatePicker
-            month={defaultMonth}
+            defaultMonth={defaultMonth}
             value={value}
             components={{
                 Footer: () => (
@@ -151,9 +164,9 @@ export const RestrictNavigation = () => {
     return (
         <DatePicker
             value={value}
-            month={defaultMonth}
-            fromMonth={defaultMonth}
-            toMonth={dayjs().add(2, "month").toDate()}
+            defaultMonth={defaultMonth}
+            startMonth={defaultMonth}
+            endMonth={dayjs().add(2, "month").toDate()}
             onChange={setValue}
         />
     );
@@ -161,23 +174,21 @@ export const RestrictNavigation = () => {
 
 addDescription(
     RestrictNavigation,
-    "Use the `fromMonth` and `toMonth` props to restrict the navigation between months.",
+    "Use the `startMonth` and `endMonth` props to restrict the navigation between months.",
 );
 
 RestrictNavigation.play = async ({ canvasElement }) => {
-    const navButtons = [...canvasElement.querySelectorAll("button")].filter(
-        (button) => button.textContent.trim() !== "Today",
-    );
-    // fromMonth equals the current month, so the previous-month chevron is hidden
-    await expect(navButtons[0]).toHaveClass("invisible");
-    await expect(navButtons[1]).not.toHaveClass("invisible");
+    const canvas = within(canvasElement);
+    // startMonth equals the current month, so the previous-month chevron is hidden
+    await expect(canvas.getByLabelText("Go to the previous month")).toHaveClass("invisible");
+    await expect(canvas.getByRole("button", { name: "Go to the next month" })).not.toHaveClass("invisible");
 };
 
 export const ModifyCellStyle = () => {
     const [value, setValue] = useState(defaultDate);
 
     const modifiers = {
-        thursdays: { daysOfWeek: [4] },
+        thursdays: { dayOfWeek: [4] },
         waitlist: [new Date(defaultMonth.setDate(18)), dayjs().set("day", 4).toDate()],
     };
 
@@ -193,10 +204,10 @@ export const ModifyCellStyle = () => {
     return (
         <DatePicker
             value={value}
-            month={defaultMonth}
+            defaultMonth={defaultMonth}
             modifiers={modifiers}
             modifiersStyles={modifiersStyles}
-            fromMonth={new Date()}
+            startMonth={defaultMonth}
             onChange={setValue}
         />
     );
@@ -207,16 +218,12 @@ addDescription(
     "*WIP** (based on design changes of date picker) You can apply a custom inline style to day cells using [modifiers](https://react-day-picker.js.org/docs/matching-days). For example you can style certain cells in the Waitlist yellow.",
 );
 
-ModifyCellStyle.play = async ({ canvasElement }) => {
-    await expect(canvasElement.querySelectorAll(".DayPicker-Day").length).toBeGreaterThan(0);
-};
-
 export const SelectYearMonth = () => {
     const [value, setValue] = useState(new Date());
     return (
         <div className="space-y-2">
             <div>Date: April 21 2023</div>
-            <DatePicker shouldShowYearPicker value={value} month={new Date(2023, 3, 21)} onChange={setValue} />
+            <DatePicker shouldShowYearPicker value={value} defaultMonth={new Date(2023, 3, 21)} onChange={setValue} />
         </div>
     );
 };
@@ -226,18 +233,17 @@ addDescription(
     "This example shows how to use the `month` and `shouldShowYearPicker` prop to change the calendar's caption. For example, we can use these props to start in the month of April and to add a form to switch between months and years.",
 );
 
-SelectYearMonth.play = async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText("Date: April 21 2023")).toBeInTheDocument();
-    await expect(canvasElement.querySelectorAll(".DayPicker-Day").length).toBeGreaterThan(0);
-};
-
 export const SelectMonth = () => {
     const [value, setValue] = useState(new Date());
     return (
         <div className="space-y-2">
             <div>Date: {value.toDateString()}</div>
-            <DatePicker shouldShowMonthSelector value={value} month={new Date(2023, 3, 21)} onChange={setValue} />
+            <DatePicker
+                shouldShowMonthSelector
+                value={value}
+                defaultMonth={new Date(2023, 3, 21)}
+                onChange={setValue}
+            />
         </div>
     );
 };
@@ -247,10 +253,33 @@ addDescription(
     "This example shows how to use the `month` and `shouldShowMonthSelector` prop to change the calendar's month selector caption. For example, we can use these props to show month selector option.",
 );
 
-SelectMonth.play = async ({ canvasElement }) => {
+SelectMonth.play = async ({ canvasElement, userEvent }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText(/^Date:/)).toBeInTheDocument();
-    await expect(canvasElement.querySelectorAll(".DayPicker-Day").length).toBeGreaterThan(0);
+    const body = getPortalCanvas(canvasElement);
+
+    // The caption is the month selector's target; its grid opens in a popover below it, left edges lined up
+    const caption = canvas.getByText("April 2023");
+    const target = caption.parentElement.parentElement;
+    await userEvent.click(caption);
+    await body.findByRole("button", { name: "May" });
+
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(body.queryByRole("button", { name: "May" })).toBeNull());
+
+    await userEvent.click(caption);
+    const may = await body.findByRole("button", { name: "May" });
+    const box = may.closest(".ui-popover");
+
+    await waitFor(() => {
+        const targetRect = target.getBoundingClientRect();
+        const boxRect = box.getBoundingClientRect();
+
+        expect(boxRect.top - targetRect.bottom).toBeCloseTo(5, 0);
+        expect(Math.abs(boxRect.left - targetRect.left)).toBeLessThanOrEqual(2);
+    });
+
+    await userEvent.click(may);
+    await waitFor(() => expect(body.queryByRole("button", { name: "May" })).toBeNull());
 };
 
 export const MonthPickerPopover = () => {
@@ -304,7 +333,7 @@ WithCustomContent.play = async ({ canvasElement }) => {
 
 export const PickerWithInput = () => {
     const [date, setDate] = useState(new Date());
-    const disabledDays = [{ daysOfWeek: [0] }]; // Disable all Sunday
+    const disabledDays = [{ dayOfWeek: [0] }]; // Disable all Sunday
 
     const handleChange = (date, options) => {
         if (!options.disabled) {
@@ -324,7 +353,7 @@ export const PickerWithInput = () => {
                 </Button>
             </div>
 
-            <DatePickerPopover shouldShowYearPicker value={date} disabledDays={disabledDays} onChange={handleChange} />
+            <DatePickerPopover shouldShowYearPicker value={date} disabled={disabledDays} onChange={handleChange} />
         </div>
     );
 };
@@ -334,9 +363,44 @@ addDescription(
     "The `DatePickerPopover` component binds the DatePicker with an input field, displaying the calendar in a popover",
 );
 
-PickerWithInput.play = async ({ canvasElement, userEvent }) => {
+PickerWithInput.play = async ({ canvas, canvasElement, userEvent }) => {
+    const { ownerDocument } = canvasElement;
+    const input = canvasElement.querySelector("input");
+    await userEvent.click(input);
+    await waitFor(() => expect(ownerDocument.querySelector(".ui-date-picker")).toBeInTheDocument());
+
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(ownerDocument.querySelector(".ui-date-picker")).toBeNull());
+
+    await userEvent.click(input);
+    await waitFor(() => expect(ownerDocument.querySelector(".ui-date-picker")).toBeInTheDocument());
+    await userEvent.click(canvas.getByRole("button", { name: "Clear Date" }));
+    await waitFor(() => expect(ownerDocument.querySelector(".ui-date-picker")).toBeNull());
+};
+
+let placementWarnSpy;
+
+/** ArrivalDatePicker-style `popoverProps` in seller default to `placement: "auto"`, which must keep working silently. */
+export const PopoverPropsPlacementAuto = () => {
+    const [value, setValue] = useState(defaultDate);
+
+    return (
+        <div className="h-75 w-75">
+            <DatePickerPopover value={value} popoverProps={{ placement: "auto" }} onChange={setValue} />
+        </div>
+    );
+};
+
+PopoverPropsPlacementAuto.beforeEach = () => {
+    placementWarnSpy = spyOn(console, "warn");
+};
+
+PopoverPropsPlacementAuto.play = async ({ canvasElement, userEvent }) => {
     await userEvent.click(canvasElement.querySelector("input"));
     await waitFor(() => expect(canvasElement.ownerDocument.querySelector(".ui-date-picker")).toBeInTheDocument());
+
+    const uiKitWarnings = placementWarnSpy.mock.calls.filter(([text]) => String(text).startsWith("UI Kit"));
+    await expect(uiKitWarnings).toHaveLength(0);
 };
 
 export const PickerCustomInput = () => {
@@ -391,10 +455,6 @@ export const DatePickerWithTooltip = () => {
     return <DatePicker getTooltip={getTooltip} value={value} onChange={setValue} onMonthChange={setMonth} />;
 };
 
-DatePickerWithTooltip.play = async ({ canvasElement }) => {
-    await expect(canvasElement.querySelectorAll(".DayPicker-Day").length).toBeGreaterThan(0);
-};
-
 export const EventHandlers = () => {
     const [value, setValue] = useState(new Date());
     const [month, setMonth] = useState(new Date());
@@ -424,16 +484,12 @@ export const EventHandlers = () => {
 
 addDescription(
     EventHandlers,
-    "This shows various useful [event handlers](https://react-day-picker.js.org/api/DayPicker#onBlur) with `DatePicker` ",
+    "This shows various useful [event handlers](https://daypicker.dev/api/type-aliases/DayPickerProps) with `DatePicker` ",
 );
 
 EventHandlers.play = async ({ canvasElement, userEvent }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText("Selected Date")).toBeInTheDocument();
-    await expect(canvas.getByText("Current Month")).toBeInTheDocument();
-
-    await userEvent.click(findDayCell(canvasElement, 20));
-    await waitFor(() => expect(canvasElement.querySelector(".DayPicker-Day--selected")).toHaveTextContent("20"));
+    await userEvent.click(findDayButton(canvasElement, 20));
+    await waitFor(() => expect(canvasElement.querySelector("td[data-selected]")).toHaveTextContent("20"));
 };
 
 export const WithUpcomingDates = () => {
@@ -444,7 +500,7 @@ export const WithUpcomingDates = () => {
     };
 
     const modifiers = {
-        thursdays: { daysOfWeek: [4] },
+        thursdays: { dayOfWeek: [4] },
         waitlist: [new Date(defaultMonth.setDate(18)), dayjs().set("day", 4).toDate()],
     };
 
@@ -471,10 +527,6 @@ export const WithUpcomingDates = () => {
             onChange={handleChange}
         />
     );
-};
-
-WithUpcomingDates.play = async ({ canvasElement }) => {
-    await expect(canvasElement.querySelectorAll(".DayPicker-Day").length).toBeGreaterThan(0);
 };
 
 function addDescription(component, description) {

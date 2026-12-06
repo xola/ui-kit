@@ -1,0 +1,62 @@
+name: Continuous Release
+
+# Publishes a throwaway @xola/ui-kit build to pkg.pr.new so consuming apps can install a PR's code
+# without cutting an npm version.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+# A new commit on the PR cancels the run still building the older one.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+# pkg-pr-new authenticates to its own server with a hash of the run metadata, and the PR comment
+# is posted by the pkg.pr.new GitHub App, so neither needs GITHUB_TOKEN. Only the checkout does.
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: 📦 Publish to pkg.pr.new
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
+
+    steps:
+      - name: Check user for team affiliation
+        uses: tspascoal/get-user-teams-membership@239f45b779d25e70c2e669134c6ed90826f008a1 # v4.0.3
+        id: checkUserMember
+        with:
+          GITHUB_TOKEN: ${{ secrets.ES_LINT_TOKEN }}
+          username: ${{ github.event.pull_request.user.login }}
+          organization: xola
+          team: "Engineering,X2 Consultants"
+
+      # Fails closed. A lookup that errors, is rate limited, or loses read:org returns an empty
+      # string, which the previous `== 'false'` test skipped over, letting fork code run below.
+      - if: ${{ steps.checkUserMember.outputs.isTeamMember != 'true' }}
+        run: |
+          echo "Hey ${{ github.event.pull_request.user.login }} you are not in a whitelisted team"
+          exit 1
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+          persist-credentials: false
+          # The steps below run `npm ci` and `npm run build` on PR-authored code while this job
+          # holds the base repo's token and secrets. The team-membership gate above is the only
+          # thing making that safe, so it must stay ahead of this step and must fail closed.
+          allow-unsafe-pr-checkout: true
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: "npm"
+          cache-dependency-path: "package-lock.json"
+
+      - name: Install dependencies
+        run: npm ci --no-fund --no-audit
+
+      - name: Publish
+        run: npx pkg-pr-new publish --packageManager=npm
