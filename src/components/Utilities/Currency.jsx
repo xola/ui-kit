@@ -6,6 +6,20 @@ import { almostZero, numberFormat, roundNumber } from "../../helpers/numbers";
 
 const userLocale = getUserLocale();
 
+// Drops an all-zero fraction (".00" in en-US, ",00" in de-DE) and nothing else, so a "." that
+// groups thousands ("1.000,00 €") is left alone.
+const removeZeroFraction = (formattedAmount, currency, locale) => {
+    const decimal = new Intl.NumberFormat(locale, { style: "currency", currency })
+        .formatToParts(1.5)
+        .find((part) => part.type === "decimal");
+    if (!decimal) {
+        return formattedAmount;
+    }
+
+    const escaped = decimal.value.replace(/[$()*+.?[\\\]^{|}]/g, "\\$&");
+    return formattedAmount.replace(new RegExp(`(\\d)${escaped}0+(?!\\d)`), "$1");
+};
+
 export const Currency = ({
     currency = "USD",
     locale = userLocale,
@@ -25,7 +39,8 @@ export const Currency = ({
 
     const isNegative = amount < 0;
     if (isNegative) {
-        formattedAmount = formattedAmount.replace("-", "");
+        // Some locales (sv-SE, nb-NO, fi-FI...) format negatives with U+2212 instead of "-".
+        formattedAmount = formattedAmount.replace(/[-\u2212]/, "");
     }
 
     if (compact) {
@@ -38,7 +53,9 @@ export const Currency = ({
         );
     }
 
-    formattedAmount = shouldRemoveTrailingZeroes ? formattedAmount.replace(".00", "") : formattedAmount;
+    formattedAmount = shouldRemoveTrailingZeroes
+        ? removeZeroFraction(formattedAmount, currency, locale)
+        : formattedAmount;
     return (
         <span className="ui-currency">
             {isNegative && "-"}
