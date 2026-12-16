@@ -37,6 +37,7 @@ const colors = {
         DEFAULT: "#27CE70",
         dark: "#23B965",
         darker: "#168848",
+        darkest: "#0B6B58",
     },
 
     red: {
@@ -64,6 +65,11 @@ const colors = {
         DEFAULT: "#FF9668",
         dark: "#EC743F",
         darker: "#ff7336", // Made up by Rushi till Barth gives us a color
+        darkest: "#9A4A00",
+    },
+
+    purple: {
+        darkest: "#6B3FA0",
     },
 };
 
