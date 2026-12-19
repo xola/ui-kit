@@ -45,6 +45,7 @@ const hiddenStates = {
  *     onClose: () => void,
  *     children: import("react").ReactNode,
  *     className?: string,
+ *     "data-testid"?: string,
  * }} ModalProps
  */
 
@@ -57,6 +58,7 @@ export const Modal = ({
     onClose,
     children,
     className,
+    "data-testid": dataTestId = "modal",
 }) => {
     const backdropOwner = useId();
     const dialogRef = useRef();
@@ -96,6 +98,7 @@ export const Modal = ({
                 isOpen={isOpen}
                 className="ui-modal group/modal fixed inset-0 z-30 overflow-y-auto [--ui-dialog-out-duration:300ms] data-[state=closed]:animate-dialog-hold"
                 onOpenChange={handleOpenChange}
+                data-testid={dataTestId}
             >
                 <div className="min-h-screen px-4 text-center">
                     <div
@@ -156,6 +159,7 @@ Modal.propTypes = {
     onClose: PropTypes.func.isRequired,
     children: PropTypes.node.isRequired,
     className: PropTypes.string,
+    "data-testid": PropTypes.string,
 };
 
 /**

@@ -151,6 +151,7 @@ const ErrorOverlay = import.meta.env.DEV
 - Overlay content portals to `document.body`: query through `screen` or `within(document.body)`.
 - An open tooltip is `getByRole("tooltip")`. It leaves the DOM about 250ms after closing, so wrap "is gone" assertions in `waitFor`.
 - An open click popover is a `role="dialog"`, so `getByRole("dialog")` for a `Modal` finds two.
+- Address overlays by test ID, not `.ui-*` classes: `data-testid` on `Modal` (default `"modal"`), `Modal.Header`, `Modal.Body`, `Modal.Footer`, `Drawer` (root) and `bodyTestId` (body), `Breadcrumb` and `HeaderToolbar.Breadcrumb` (default `"breadcrumb"`), `PopoverList.Item`. `PopoverList` items are also `getByRole("menuitem", { name })`.
 - jsdom has no ResizeObserver, which Radix needs to mount a popper or the slider. Stub it in the test setup.
 
 ## Setup

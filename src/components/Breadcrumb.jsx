@@ -2,11 +2,22 @@ import PropTypes from "prop-types";
 import React, { Children } from "react";
 import cn from "../helpers/classnames";
 
-export const Breadcrumb = ({ className, classNames = {}, separator = "/", children, ...rest }) => {
+export const Breadcrumb = ({
+    className,
+    classNames = {},
+    separator = "/",
+    "data-testid": dataTestId = "breadcrumb",
+    children,
+    ...rest
+}) => {
     const count = Children.count(children) - 1;
 
     return (
-        <div className={cn("ui-breadcrumb", "whitespace-nowrap text-2xl font-semibold", className)} {...rest}>
+        <div
+            className={cn("ui-breadcrumb", "whitespace-nowrap text-2xl font-semibold", className)}
+            data-testid={dataTestId}
+            {...rest}
+        >
             {Children.map(children, (child, index) => {
                 const isLast = index >= count;
 
@@ -28,6 +39,7 @@ Breadcrumb.propTypes = {
     className: PropTypes.string,
     classNames: PropTypes.object,
     separator: PropTypes.string,
+    "data-testid": PropTypes.string,
     children: PropTypes.oneOfType([PropTypes.arrayOf(PropTypes.node), PropTypes.node]),
 };
 

@@ -17,7 +17,7 @@ const HeaderToolbarStories = {
 export const HeaderToolbars = () => {
     return (
         <HeaderToolbar>
-            <HeaderToolbar.Breadcrumb>
+            <HeaderToolbar.Breadcrumb data-testid="seller-breadcrumb">
                 <Breadcrumb.Item>Seller</Breadcrumb.Item>
                 <Breadcrumb.Item>Lasting Adventures</Breadcrumb.Item>
             </HeaderToolbar.Breadcrumb>
@@ -40,6 +40,7 @@ export const HeaderToolbars = () => {
 HeaderToolbars.play = async ({ canvas, canvasElement }) => {
     await expect(canvas.getByText("Seller")).toBeInTheDocument();
     await expect(canvas.getByText("Lasting Adventures")).toBeInTheDocument();
+    await expect(canvas.getByTestId("seller-breadcrumb")).toHaveTextContent("Seller/Lasting Adventures");
     await expect(canvas.getByRole("button", { name: "Impersonate" })).toBeInTheDocument();
     await expect(canvasElement.querySelector("input[placeholder='Search for seller']")).toBeInTheDocument();
 };

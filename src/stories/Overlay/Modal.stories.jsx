@@ -161,9 +161,10 @@ const expectOpenModal = async ({ canvasElement }) => {
         expect(modal.getAnimations({ subtree: true })).toHaveLength(0);
     });
 
-    // The header stays a native level-3 heading and the body keeps its test-ID passthrough
+    // The header stays a native level-3 heading; the root has a default test ID and the body passes its own through
     await expect(body.getByRole("heading", { name: "Open modal", level: 3 })).toBeInTheDocument();
     await expect(body.getByTestId("modal-body")).toBeInTheDocument();
+    await expect(body.getByTestId("modal")).toBe(modal);
 
     return modal;
 };

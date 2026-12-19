@@ -50,6 +50,7 @@ export const Default = ({ spacing, separator }) => {
 Default.play = async ({ canvas }) => {
     await expect(canvas.getByText("Settings")).toBeInTheDocument();
     await expect(canvas.getByText("Preferences")).toBeInTheDocument();
+    await expect(canvas.getByTestId("breadcrumb")).toHaveTextContent("Settings/Preferences");
 };
 
 export const MultipleLevels = () => {

@@ -22,7 +22,7 @@ HeaderToolbar.propTypes = {
     children: PropTypes.node.isRequired,
 };
 
-HeaderToolbar.Breadcrumb = ({ className, children }) => {
+HeaderToolbar.Breadcrumb = ({ className, children, ...rest }) => {
     return (
         <Breadcrumb
             className={cn(
@@ -30,6 +30,7 @@ HeaderToolbar.Breadcrumb = ({ className, children }) => {
                 "border-r border-gray-light text-xl md:pr-4 xl:pr-6",
                 className,
             )}
+            {...rest}
         >
             {children}
         </Breadcrumb>
@@ -40,6 +41,7 @@ HeaderToolbar.Breadcrumb.displayName = "HeaderToolbar.Breadcrumb";
 
 HeaderToolbar.Breadcrumb.propTypes = {
     className: PropTypes.string,
+    "data-testid": PropTypes.string,
     children: PropTypes.node.isRequired,
 };
 
