@@ -79,7 +79,14 @@ export const Disabled = () => {
 };
 
 Sizes.play = async ({ canvas }) => {
-    await expect(canvas.getAllByRole("combobox")).toHaveLength(3);
+    const selects = canvas.getAllByRole("combobox");
+    await expect(selects).toHaveLength(3);
+
+    // A line-height equal to the font size clips descenders in a native select.
+    for (const select of selects) {
+        const { fontSize, lineHeight } = getComputedStyle(select);
+        await expect(Number.parseFloat(lineHeight)).toBeGreaterThan(Number.parseFloat(fontSize));
+    }
 };
 
 Disabled.play = async ({ canvas }) => {

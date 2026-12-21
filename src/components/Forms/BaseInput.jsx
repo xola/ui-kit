@@ -10,6 +10,13 @@ const sizes = {
     large: "px-5 py-3.5 text-md leading-md", // 50px
 };
 
+/** A native select clips its text to the line box, so these use a taller line-height than the font size and trade the difference from padding to keep each size's height. */
+const selectSizes = {
+    small: "px-3 py-1 text-sm leading-4",
+    medium: "px-3 py-2 text-base leading-5",
+    large: "px-5 py-3 text-md leading-5",
+};
+
 export const BaseInput = forwardRef(
     (
         {
@@ -49,7 +56,7 @@ export const BaseInput = forwardRef(
                     className={cn(
                         "w-full rounded text-gray-darker placeholder-gray-dark hover:placeholder-gray-darker disabled:text-gray",
                         "border hover:border-black hover:bg-gray-lighter focus:text-black active:text-black disabled:bg-gray-lighter",
-                        sizes[size],
+                        Tag === "select" ? selectSizes[size] : sizes[size],
                         isError
                             ? "!focus:border-danger !border-danger focus:ring-0 focus:ring-danger"
                             : "border-gray-light focus:border-primary focus:ring-0 focus:ring-primary",
