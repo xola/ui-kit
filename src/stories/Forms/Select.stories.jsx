@@ -87,6 +87,10 @@ Sizes.play = async ({ canvas }) => {
         const { fontSize, lineHeight } = getComputedStyle(select);
         await expect(Number.parseFloat(lineHeight)).toBeGreaterThan(Number.parseFloat(fontSize));
     }
+
+    // Heights match the Input sizes, 26, 36 and 46px.
+    const heights = selects.map((select) => select.getBoundingClientRect().height);
+    await expect(heights).toEqual([26, 36, 46]);
 };
 
 Disabled.play = async ({ canvas }) => {

@@ -5,16 +5,9 @@ import cn from "../../helpers/classnames";
 import { Dot } from "../Dot/Dot";
 
 const sizes = {
-    small: "px-3 py-1.5 text-sm leading-sm", // 30px
-    medium: "px-3 py-2.5 text-base leading-base", // 40px
-    large: "px-5 py-3.5 text-md leading-md", // 50px
-};
-
-/** A native select clips its text to the line box, so these use a taller line-height than the font size and trade the difference from padding to keep each size's height. */
-const selectSizes = {
-    small: "px-3 py-1 text-sm leading-4",
-    medium: "px-3 py-2 text-base leading-5",
-    large: "px-5 py-3 text-md leading-5",
+    small: "px-3 py-1.5 text-sm leading-sm", // 26px
+    medium: "px-3 py-2.5 text-base leading-base", // 36px
+    large: "px-5 py-3.5 text-md leading-md", // 46px
 };
 
 export const BaseInput = forwardRef(
@@ -22,6 +15,7 @@ export const BaseInput = forwardRef(
         {
             as: Tag = "input",
             size = "medium",
+            sizeClasses = sizes,
             isError = false,
             className = "",
             isRequired = false,
@@ -56,7 +50,7 @@ export const BaseInput = forwardRef(
                     className={cn(
                         "w-full rounded text-gray-darker placeholder-gray-dark hover:placeholder-gray-darker disabled:text-gray",
                         "border hover:border-black hover:bg-gray-lighter focus:text-black active:text-black disabled:bg-gray-lighter",
-                        Tag === "select" ? selectSizes[size] : sizes[size],
+                        sizeClasses[size],
                         isError
                             ? "!focus:border-danger !border-danger focus:ring-0 focus:ring-danger"
                             : "border-gray-light focus:border-primary focus:ring-0 focus:ring-primary",
@@ -76,6 +70,7 @@ BaseInput.displayName = "BaseInput";
 BaseInput.propTypes = {
     as: PropTypes.oneOfType([PropTypes.string, PropTypes.elementType]),
     size: PropTypes.oneOf(Object.keys(sizes)),
+    sizeClasses: PropTypes.objectOf(PropTypes.string),
     className: PropTypes.string,
     isError: PropTypes.bool,
     isRequired: PropTypes.bool,
