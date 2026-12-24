@@ -115,6 +115,7 @@ const CloseButton = ({ onClose }) => {
             className={clsx(
                 "m-2.5 inline-flex !h-10 !w-10 items-center justify-center !rounded-full bg-white !px-1.5 !text-black",
             )}
+            aria-label="Close"
             onClick={onClose}
         >
             <CloseIcon size="medium" />

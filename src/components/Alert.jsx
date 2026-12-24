@@ -25,8 +25,13 @@ export const Alert = ({ className, color = "primary", onClose, children, ...rest
             <span className="ui-alert-content w-full leading-p1">{children}</span>
 
             {onClose ? (
-                <button type="button" className="ui-alert-close ml-3 cursor-pointer hover:text-gray-dark">
-                    <CloseIcon onClick={onClose} />
+                <button
+                    type="button"
+                    aria-label="Close"
+                    className="ui-alert-close ml-3 cursor-pointer hover:text-gray-dark"
+                    onClick={onClose}
+                >
+                    <CloseIcon />
                 </button>
             ) : null}
         </div>
