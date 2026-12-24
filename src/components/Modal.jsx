@@ -110,6 +110,7 @@ export const Modal = ({
                             {onClose ? (
                                 <button
                                     type="button"
+                                    aria-label="Close"
                                     className="absolute right-0 top-0 m-4 hidden p-2 text-black hover:text-gray-darker sm:block"
                                     onClick={() => onClose()}
                                 >
